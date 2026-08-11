@@ -1,0 +1,2010 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Snake Legends</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    min-height:100vh;
+    color:#fff;
+    background:#020617;
+    overflow-x:hidden;
+    overscroll-behavior:none;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+    touch-action:manipulation;
+}
+
+.app{
+    min-height:100vh;
+    background:
+    radial-gradient(circle at 20% 20%,#063b2b 0,transparent 28%),
+    radial-gradient(circle at 80% 80%,#172554 0,transparent 30%),
+    #020617;
+}
+
+/* ================= HEADER ================= */
+
+.topbar{
+    height:72px;
+    padding:0 25px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #1e293b;
+    background:rgba(2,6,23,.9);
+    backdrop-filter:blur(15px);
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+    color:#22c55e;
+}
+
+.player-info{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.coin{
+    padding:9px 14px;
+    border-radius:12px;
+    background:#111827;
+    border:1px solid #263449;
+    color:#facc15;
+}
+
+/* ================= SCREENS ================= */
+
+.screen{
+    display:none;
+    min-height:calc(100vh - 72px);
+}
+
+.screen.active{
+    display:block;
+}
+
+/* ================= MENU ================= */
+
+.menu{
+    max-width:1100px;
+    margin:auto;
+    padding:55px 20px;
+    text-align:center;
+}
+
+.hero{
+    padding:35px 10px;
+}
+
+.hero h1{
+    font-size:clamp(50px,10vw,100px);
+    font-weight:1000;
+    letter-spacing:8px;
+    color:#22c55e;
+    text-shadow:
+    0 0 15px #22c55e,
+    0 0 50px #16a34a;
+}
+
+.hero p{
+    color:#94a3b8;
+    margin-top:10px;
+    letter-spacing:5px;
+}
+
+.big-snake{
+    font-size:110px;
+    margin:20px;
+    animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+}
+
+.menu-buttons{
+    max-width:430px;
+    margin:30px auto;
+    display:grid;
+    gap:12px;
+}
+
+.menu-btn{
+    padding:17px;
+    border-radius:15px;
+    background:#111827;
+    border:1px solid #334155;
+    font-size:16px;
+    transition:.2s;
+}
+
+.menu-btn:hover{
+    transform:translateY(-3px);
+    background:#1e293b;
+}
+
+.primary{
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    box-shadow:0 0 25px #16a34a44;
+}
+
+/* ================= GAME ================= */
+
+.game-screen{
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+.game-layout{
+    display:grid;
+    grid-template-columns:230px minmax(0,1fr) 230px;
+    gap:18px;
+    align-items:start;
+}
+
+.panel{
+    background:rgba(15,23,42,.88);
+    border:1px solid #263449;
+    border-radius:18px;
+    padding:17px;
+}
+
+.panel h3{
+    margin-bottom:15px;
+    color:#22c55e;
+}
+
+.stat-row{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px solid #1e293b;
+    color:#94a3b8;
+}
+
+.stat-row strong{
+    color:white;
+}
+
+.mission{
+    padding:11px;
+    margin-bottom:8px;
+    background:#020617;
+    border-radius:10px;
+    font-size:13px;
+}
+
+.progress{
+    height:6px;
+    background:#1e293b;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.progress div{
+    height:100%;
+    width:0%;
+    background:#22c55e;
+}
+
+/* ================= CANVAS ================= */
+
+.board-wrap{
+    position:relative;
+    padding:10px;
+    background:#0b1220;
+    border:1px solid #334155;
+    border-radius:25px;
+    box-shadow:
+    0 25px 70px #0008,
+    0 0 45px #22c55e12;
+    width:min(100%, 700px);
+    margin:0 auto;
+}
+
+canvas{
+    width:100%;
+    height:auto;
+    display:block;
+    aspect-ratio:1;
+    border-radius:16px;
+    background:#020617;
+    touch-action:none;
+    max-width:100%;
+}
+
+.game-overlay{
+    position:absolute;
+    inset:10px;
+    border-radius:16px;
+    background:#020617cc;
+    backdrop-filter:blur(8px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:5;
+}
+
+.game-overlay.hidden{
+    display:none;
+}
+
+.overlay-box{
+    padding:30px;
+}
+
+.overlay-box h2{
+    font-size:40px;
+    margin-bottom:10px;
+}
+
+.overlay-box p{
+    color:#94a3b8;
+    margin-bottom:20px;
+}
+
+/* ================= RIGHT PANEL ================= */
+
+.power{
+    padding:12px;
+    background:#020617;
+    border-radius:12px;
+    margin-bottom:8px;
+}
+
+.power strong{
+    color:#22c55e;
+}
+
+.power small{
+    display:block;
+    color:#64748b;
+    margin-top:4px;
+}
+
+.control-buttons{
+    display:grid;
+    gap:8px;
+    margin-top:15px;
+}
+
+.control-buttons button{
+    padding:12px;
+    border-radius:10px;
+    background:#1e293b;
+}
+
+.control-buttons button:hover{
+    background:#334155;
+}
+
+/* ================= SHOP ================= */
+
+.shop{
+    max-width:1000px;
+    margin:auto;
+    padding:40px 20px;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.section-title h2{
+    font-size:42px;
+    color:#22c55e;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+}
+
+.card{
+    padding:22px;
+    background:#0f172a;
+    border:1px solid #263449;
+    border-radius:18px;
+    text-align:center;
+}
+
+.skin{
+    height:110px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:65px;
+}
+
+.card h3{
+    margin:10px 0;
+}
+
+.card p{
+    color:#64748b;
+    font-size:13px;
+    margin-bottom:12px;
+}
+
+.card button{
+    width:100%;
+    padding:11px;
+    border-radius:10px;
+    background:#16a34a;
+}
+
+/* ================= MOBILE ================= */
+
+.mobile-controls{
+    display:none;
+    width:190px;
+    margin:20px auto;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+}
+
+.mobile-controls button{
+    height:50px;
+    border-radius:12px;
+    background:#1e293b;
+    font-size:20px;
+}
+
+.empty{
+    visibility:hidden;
+}
+
+@media(max-width:900px){
+
+    .game-screen{
+        padding:12px;
+    }
+
+    .game-layout{
+        grid-template-columns:1fr;
+    }
+
+    .panel{
+        order:2;
+    }
+
+    .board-wrap{
+        order:1;
+        max-width:min(90vw, 650px);
+        margin:auto;
+        width:100%;
+    }
+
+    .mobile-controls{
+        display:grid;
+    }
+}
+
+@media(max-width:500px){
+
+    .topbar{
+        padding:0 12px;
+        height:62px;
+    }
+
+    .logo{
+        font-size:16px;
+        letter-spacing:2px;
+    }
+
+    .coin{
+        padding:7px 10px;
+        font-size:13px;
+    }
+
+    .menu{
+        padding:35px 14px;
+    }
+
+    .hero h1{
+        letter-spacing:4px;
+    }
+
+    .hero p{
+        letter-spacing:3px;
+        font-size:14px;
+    }
+
+    .big-snake{
+        font-size:80px;
+    }
+
+    .menu-btn{
+        padding:14px 12px;
+        font-size:14px;
+    }
+
+    .panel,
+    .card{
+        border-radius:14px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px){
+    .topbar{
+        height:52px;
+    }
+
+    .screen{
+        min-height:calc(100vh - 52px);
+    }
+
+    .hero{
+        padding:18px 10px;
+    }
+
+    .big-snake{
+        font-size:52px;
+        margin:8px;
+    }
+
+    .menu-buttons{
+        margin-top:12px;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .game-screen{
+        padding:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- =====================================================
+HEADER
+===================================================== -->
+
+<header class="topbar">
+
+    <div class="logo">
+        🐍 SNAKE LEGENDS
+    </div>
+
+    <div class="player-info">
+        <div class="coin">
+            🪙 <span id="coins">100</span>
+        </div>
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+HOME SCREEN
+===================================================== -->
+
+<section id="home" class="screen active">
+
+<div class="menu">
+
+    <div class="hero">
+
+        <div class="big-snake">🐍</div>
+
+        <h1>SNAKE</h1>
+
+        <p>LEGENDS</p>
+
+    </div>
+
+
+    <div class="menu-buttons">
+
+        <button
+            class="menu-btn primary"
+            onclick="startGame()">
+            ▶ PLAY CAMPAIGN
+        </button>
+
+        <button
+            class="menu-btn"
+            onclick="showScreen('shop')">
+            🛒 SNAKE SHOP
+        </button>
+
+        <button
+            class="menu-btn"
+            onclick="showScreen('missions')">
+            🎯 MISSIONS
+        </button>
+
+        <button
+            class="menu-btn"
+            onclick="showInstructions()">
+            ❔ HOW TO PLAY
+        </button>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+GAME SCREEN
+===================================================== -->
+
+<section id="gameScreen" class="screen">
+
+<div class="game-screen">
+
+<div class="game-layout">
+
+
+<!-- LEFT PANEL -->
+
+<div class="panel">
+
+<h3>GAME STATUS</h3>
+
+<div class="stat-row">
+<span>Score</span>
+<strong id="score">0</strong>
+</div>
+
+<div class="stat-row">
+<span>Level</span>
+<strong id="level">1</strong>
+</div>
+
+<div class="stat-row">
+<span>Length</span>
+<strong id="length">4</strong>
+</div>
+
+<div class="stat-row">
+<span>Coins</span>
+<strong id="gameCoins">0</strong>
+</div>
+
+<br>
+
+<h3>MISSION</h3>
+
+<div class="mission">
+
+Eat 10 food
+
+<div class="progress">
+<div id="missionProgress"></div>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- BOARD -->
+
+<div>
+
+<div class="board-wrap">
+
+<canvas
+id="canvas"
+width="700"
+height="700">
+</canvas>
+
+
+<div
+id="gameOverlay"
+class="game-overlay hidden">
+
+<div class="overlay-box">
+
+<h2 id="overlayTitle">
+GAME OVER
+</h2>
+
+<p id="overlayText">
+Your snake was defeated.
+</p>
+
+<button
+class="menu-btn primary"
+onclick="startGame()">
+PLAY AGAIN
+</button>
+
+<button
+class="menu-btn"
+onclick="showScreen('home')">
+MAIN MENU
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- MOBILE -->
+
+<div class="mobile-controls">
+
+<button class="empty"></button>
+
+<button onclick="changeDirection('UP')">
+▲
+</button>
+
+<button class="empty"></button>
+
+<button onclick="changeDirection('LEFT')">
+◀
+</button>
+
+<button onclick="changeDirection('DOWN')">
+▼
+</button>
+
+<button onclick="changeDirection('RIGHT')">
+▶
+</button>
+
+</div>
+
+</div>
+
+
+<!-- RIGHT PANEL -->
+
+<div class="panel">
+
+<h3>POWER-UPS</h3>
+
+<div class="power">
+<strong>⚡ SPEED</strong>
+<small>Move faster for 5 seconds</small>
+</div>
+
+<div class="power">
+<strong>🛡 SHIELD</strong>
+<small>Survive one collision</small>
+</div>
+
+<div class="power">
+<strong>🧲 MAGNET</strong>
+<small>Pull nearby food</small>
+</div>
+
+<div class="power">
+<strong>🔥 FURY</strong>
+<small>Destroy obstacles</small>
+</div>
+
+
+<div class="control-buttons">
+
+<button onclick="togglePause()">
+⏸ PAUSE
+</button>
+
+<button onclick="startGame()">
+↻ RESTART
+</button>
+
+<button onclick="showScreen('home')">
+⌂ MENU
+</button>
+
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+SHOP
+===================================================== -->
+
+<section id="shop" class="screen">
+
+<div class="shop">
+
+<div class="section-title">
+
+<h2>🐍 SNAKE SHOP</h2>
+
+<p>
+Spend your coins and unlock legendary skins.
+</p>
+
+</div>
+
+
+<div class="cards">
+
+
+<div class="card">
+
+<div class="skin">🐍</div>
+
+<h3>Classic</h3>
+
+<p>Free legendary snake.</p>
+
+<button onclick="selectSkin('classic',0)">
+SELECT
+</button>
+
+</div>
+
+
+<div class="card">
+
+<div class="skin">🐲</div>
+
+<h3>Dragon</h3>
+
+<p>Requires 100 coins.</p>
+
+<button onclick="buySkin('dragon',100)">
+🪙 100
+</button>
+
+</div>
+
+
+<div class="card">
+
+<div class="skin">⚡</div>
+
+<h3>Lightning</h3>
+
+<p>Requires 250 coins.</p>
+
+<button onclick="buySkin('lightning',250)">
+🪙 250
+</button>
+
+</div>
+
+
+<div class="card">
+
+<div class="skin">🔥</div>
+
+<h3>Inferno</h3>
+
+<p>Requires 500 coins.</p>
+
+<button onclick="buySkin('inferno',500)">
+🪙 500
+</button>
+
+</div>
+
+
+</div>
+
+
+<br>
+
+<button
+class="menu-btn"
+onclick="showScreen('home')">
+← BACK
+</button>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+MISSIONS
+===================================================== -->
+
+<section id="missions" class="screen">
+
+<div class="shop">
+
+<div class="section-title">
+
+<h2>🎯 MISSIONS</h2>
+
+<p>Complete missions to earn coins.</p>
+
+</div>
+
+
+<div class="cards">
+
+<div class="card">
+
+<div class="skin">🍎</div>
+
+<h3>Food Hunter</h3>
+
+<p>Eat 10 food.</p>
+
+<strong id="mission1">
+0 / 10
+</strong>
+
+</div>
+
+
+<div class="card">
+
+<div class="skin">🏆</div>
+
+<h3>Score Master</h3>
+
+<p>Reach a score of 25.</p>
+
+<strong id="mission2">
+0 / 25
+</strong>
+
+</div>
+
+
+<div class="card">
+
+<div class="skin">🐍</div>
+
+<h3>Snake King</h3>
+
+<p>Reach length 30.</p>
+
+<strong id="mission3">
+0 / 30
+</strong>
+
+</div>
+
+
+</div>
+
+
+<br>
+
+<button
+class="menu-btn"
+onclick="showScreen('home')">
+← BACK
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+GAME CONFIG
+===================================================== */
+
+const canvas =
+document.getElementById("canvas");
+
+const ctx =
+canvas.getContext("2d");
+
+const GRID = 35;
+
+let CELL =
+canvas.width / GRID;
+
+
+/* =====================================================
+STATE
+===================================================== */
+
+let snake = [];
+
+let food = {};
+
+let obstacles = [];
+
+let particles = [];
+
+let direction = "RIGHT";
+
+let nextDirection = "RIGHT";
+
+let score = 0;
+
+let level = 1;
+
+let coins = Number(
+localStorage.getItem("snakeCoins")
+) || 100;
+
+let selectedSkin =
+localStorage.getItem("snakeSkin")
+|| "classic";
+
+let running = false;
+
+let paused = false;
+
+let timer;
+
+
+/* =====================================================
+POWER UPS
+===================================================== */
+
+let powerUps = [];
+
+let shield = false;
+
+let speedBoost = false;
+
+let magnet = false;
+
+
+/* =====================================================
+UI
+===================================================== */
+
+document.getElementById("coins")
+.innerText = coins;
+
+
+function resizeCanvas(){
+    const maxSize = Math.min(
+        Math.max(window.innerWidth * 0.82, 280),
+        700
+    );
+
+    const size = Math.min(
+        maxSize,
+        window.innerHeight * 0.72,
+        700
+    );
+
+    canvas.width = size;
+    canvas.height = size;
+
+    CELL = canvas.width / GRID;
+
+    if(running || snake.length){
+        draw();
+    }
+}
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+resizeCanvas();
+
+
+/* =====================================================
+SCREEN SYSTEM
+===================================================== */
+
+function showScreen(id){
+
+    document
+    .querySelectorAll(".screen")
+    .forEach(screen=>{
+        screen.classList.remove("active");
+    });
+
+    document
+    .getElementById(id)
+    .classList.add("active");
+}
+
+
+/* =====================================================
+START GAME
+===================================================== */
+
+function startGame(){
+
+    resizeCanvas();
+    showScreen("gameScreen");
+
+    snake = [
+
+        {x:17,y:17},
+        {x:16,y:17},
+        {x:15,y:17},
+        {x:14,y:17}
+
+    ];
+
+    direction = "RIGHT";
+
+    nextDirection = "RIGHT";
+
+    score = 0;
+
+    level = 1;
+
+    running = true;
+
+    paused = false;
+
+    shield = false;
+
+    speedBoost = false;
+
+    magnet = false;
+
+    particles = [];
+
+    powerUps = [];
+
+    createObstacles();
+
+    createFood();
+
+    document
+    .getElementById("gameOverlay")
+    .classList.add("hidden");
+
+    updateUI();
+
+    startLoop();
+
+    draw();
+}
+
+
+/* =====================================================
+GAME LOOP
+===================================================== */
+
+function startLoop(){
+
+    clearInterval(timer);
+
+    let speed =
+    Math.max(
+        55,
+        135 - level * 7
+    );
+
+    if(speedBoost)
+        speed *= .65;
+
+    timer =
+    setInterval(
+        update,
+        speed
+    );
+}
+
+
+/* =====================================================
+UPDATE
+===================================================== */
+
+function update(){
+
+    if(!running || paused)
+        return;
+
+    direction =
+    nextDirection;
+
+
+    let head = {
+        x:snake[0].x,
+        y:snake[0].y
+    };
+
+
+    if(direction==="UP")
+        head.y--;
+
+    if(direction==="DOWN")
+        head.y++;
+
+    if(direction==="LEFT")
+        head.x--;
+
+    if(direction==="RIGHT")
+        head.x++;
+
+
+    /* WRAP WORLD */
+
+    if(head.x < 0)
+        head.x = GRID-1;
+
+    if(head.x >= GRID)
+        head.x = 0;
+
+    if(head.y < 0)
+        head.y = GRID-1;
+
+    if(head.y >= GRID)
+        head.y = 0;
+
+
+    /* SELF COLLISION */
+
+    if(
+        snake.some(
+            (s,i)=>
+            i>0 &&
+            s.x===head.x &&
+            s.y===head.y
+        )
+    ){
+
+        if(shield){
+
+            shield=false;
+
+        }else{
+
+            gameOver();
+            return;
+        }
+    }
+
+
+    /* OBSTACLE */
+
+    let obstacleIndex =
+    obstacles.findIndex(
+        o =>
+        o.x===head.x &&
+        o.y===head.y
+    );
+
+
+    if(obstacleIndex !== -1){
+
+        if(shield){
+
+            shield=false;
+
+            obstacles.splice(
+                obstacleIndex,
+                1
+            );
+
+        }else{
+
+            gameOver();
+            return;
+        }
+    }
+
+
+    snake.unshift(head);
+
+
+    /* FOOD */
+
+    if(
+        head.x===food.x &&
+        head.y===food.y
+    ){
+
+        score++;
+
+        coins++;
+
+        localStorage.setItem(
+            "snakeCoins",
+            coins
+        );
+
+        createParticles(
+            food.x*CELL+CELL/2,
+            food.y*CELL+CELL/2
+        );
+
+        createFood();
+
+
+        if(score % 5 === 0){
+
+            level++;
+
+            addObstacle();
+
+            spawnPowerUp();
+
+            startLoop();
+        }
+
+    }else{
+
+        snake.pop();
+    }
+
+
+    /* POWERUP */
+
+    powerUps =
+    powerUps.filter(
+        p=>{
+
+            if(
+                p.x===head.x &&
+                p.y===head.y
+            ){
+
+                activatePower(p.type);
+
+                return false;
+            }
+
+            return true;
+        }
+    );
+
+
+    updateUI();
+
+    draw();
+}
+
+
+/* =====================================================
+FOOD
+===================================================== */
+
+function createFood(){
+
+    do{
+
+        food = {
+
+            x:
+            Math.floor(
+                Math.random()*GRID
+            ),
+
+            y:
+            Math.floor(
+                Math.random()*GRID
+            )
+
+        };
+
+    }while(
+        snake.some(
+            s=>
+            s.x===food.x &&
+            s.y===food.y
+        )
+    );
+}
+
+
+/* =====================================================
+OBSTACLES
+===================================================== */
+
+function createObstacles(){
+
+    obstacles=[];
+
+    for(
+        let i=0;
+        i<level+3;
+        i++
+    ){
+
+        addObstacle();
+    }
+}
+
+
+function addObstacle(){
+
+    let o;
+
+    do{
+
+        o={
+            x:
+            Math.floor(
+                Math.random()*GRID
+            ),
+
+            y:
+            Math.floor(
+                Math.random()*GRID
+            )
+        };
+
+    }while(
+        snake.some(
+            s=>
+            s.x===o.x &&
+            s.y===o.y
+        )
+    );
+
+    obstacles.push(o);
+}
+
+
+/* =====================================================
+POWERUPS
+===================================================== */
+
+function spawnPowerUp(){
+
+    const types=[
+        "speed",
+        "shield",
+        "magnet",
+        "fury"
+    ];
+
+    let p;
+
+    do{
+
+        p={
+            x:
+            Math.floor(
+                Math.random()*GRID
+            ),
+
+            y:
+            Math.floor(
+                Math.random()*GRID
+            ),
+
+            type:
+            types[
+                Math.floor(
+                    Math.random()*types.length
+                )
+            ]
+        };
+
+    }while(
+        snake.some(
+            s=>
+            s.x===p.x &&
+            s.y===p.y
+        )
+    );
+
+    powerUps.push(p);
+}
+
+
+function activatePower(type){
+
+    if(type==="speed"){
+
+        speedBoost=true;
+
+        startLoop();
+
+        setTimeout(()=>{
+            speedBoost=false;
+            startLoop();
+        },5000);
+
+    }
+
+    if(type==="shield"){
+
+        shield=true;
+
+    }
+
+    if(type==="magnet"){
+
+        magnet=true;
+
+        setTimeout(()=>{
+            magnet=false;
+        },7000);
+
+    }
+
+    if(type==="fury"){
+
+        obstacles=[];
+
+    }
+}
+
+
+/* =====================================================
+DIRECTION
+===================================================== */
+
+function changeDirection(dir){
+
+    const opposite={
+        UP:"DOWN",
+        DOWN:"UP",
+        LEFT:"RIGHT",
+        RIGHT:"LEFT"
+    };
+
+    if(
+        dir!==opposite[direction]
+    ){
+
+        nextDirection=dir;
+    }
+}
+
+
+/* =====================================================
+KEYBOARD
+===================================================== */
+
+document.addEventListener(
+"keydown",
+e=>{
+
+    const key =
+    e.key.toLowerCase();
+
+    const controls={
+
+        arrowup:"UP",
+        w:"UP",
+
+        arrowdown:"DOWN",
+        s:"DOWN",
+
+        arrowleft:"LEFT",
+        a:"LEFT",
+
+        arrowright:"RIGHT",
+        d:"RIGHT"
+    };
+
+    if(controls[key]){
+
+        e.preventDefault();
+
+        changeDirection(
+            controls[key]
+        );
+    }
+
+    if(key===" ")
+        togglePause();
+});
+
+
+/* =====================================================
+PAUSE
+===================================================== */
+
+function togglePause(){
+
+    if(!running)
+        return;
+
+    paused=!paused;
+}
+
+
+/* =====================================================
+GAME OVER
+===================================================== */
+
+function gameOver(){
+
+    running=false;
+
+    clearInterval(timer);
+
+    document
+    .getElementById("overlayTitle")
+    .innerText="GAME OVER";
+
+    document
+    .getElementById("overlayText")
+    .innerText=
+    `Score: ${score} • Level: ${level}`;
+
+    document
+    .getElementById("gameOverlay")
+    .classList.remove("hidden");
+}
+
+
+/* =====================================================
+DRAW WORLD
+===================================================== */
+
+function draw(){
+
+    /* BACKGROUND */
+
+    ctx.fillStyle="#020617";
+
+    ctx.fillRect(
+        0,0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    /* GRID */
+
+    ctx.strokeStyle=
+    "rgba(34,197,94,.035)";
+
+    for(
+        let i=0;
+        i<=GRID;
+        i++
+    ){
+
+        let p=i*CELL;
+
+        ctx.beginPath();
+
+        ctx.moveTo(p,0);
+        ctx.lineTo(p,canvas.height);
+
+        ctx.stroke();
+
+        ctx.beginPath();
+
+        ctx.moveTo(0,p);
+        ctx.lineTo(canvas.width,p);
+
+        ctx.stroke();
+    }
+
+
+    /* OBSTACLES */
+
+    obstacles.forEach(o=>{
+
+        ctx.fillStyle="#334155";
+
+        ctx.shadowBlur=10;
+
+        ctx.shadowColor="#64748b";
+
+        roundRect(
+            o.x*CELL+2,
+            o.y*CELL+2,
+            CELL-4,
+            CELL-4,
+            5
+        );
+
+        ctx.fill();
+
+        ctx.shadowBlur=0;
+    });
+
+
+    /* POWER UPS */
+
+    powerUps.forEach(p=>{
+
+        const colors={
+            speed:"#00d9ff",
+            shield:"#a855f7",
+            magnet:"#facc15",
+            fury:"#f97316"
+        };
+
+        ctx.fillStyle=
+        colors[p.type];
+
+        ctx.shadowBlur=20;
+
+        ctx.shadowColor=
+        colors[p.type];
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x*CELL+CELL/2,
+            p.y*CELL+CELL/2,
+            CELL*.28,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+        ctx.shadowBlur=0;
+    });
+
+
+    /* FOOD */
+
+    let fx=
+    food.x*CELL+CELL/2;
+
+    let fy=
+    food.y*CELL+CELL/2;
+
+    ctx.fillStyle="#ff416c";
+
+    ctx.shadowBlur=25;
+
+    ctx.shadowColor="#ff416c";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        fx,
+        fy,
+        CELL*.3,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.shadowBlur=0;
+
+
+    /* SNAKE */
+
+    snake.forEach(
+        (s,i)=>{
+
+            let color;
+
+            if(selectedSkin==="dragon")
+                color=i===0?"#ef4444":"#b91c1c";
+
+            else if(selectedSkin==="lightning")
+                color=i===0?"#38bdf8":"#0284c7";
+
+            else if(selectedSkin==="inferno")
+                color=i===0?"#fb923c":"#ea580c";
+
+            else
+                color=i===0?"#22c55e":"#15803d";
+
+
+            ctx.fillStyle=color;
+
+            if(i===0){
+
+                ctx.shadowBlur=20;
+
+                ctx.shadowColor=color;
+            }
+
+            roundRect(
+                s.x*CELL+2,
+                s.y*CELL+2,
+                CELL-4,
+                CELL-4,
+                7
+            );
+
+            ctx.fill();
+
+            ctx.shadowBlur=0;
+        }
+    );
+
+
+    /* PARTICLES */
+
+    particles.forEach(p=>{
+
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life-=.04;
+
+        ctx.globalAlpha=
+        Math.max(0,p.life);
+
+        ctx.fillStyle="#22c55e";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+    });
+
+    ctx.globalAlpha=1;
+
+    particles=
+    particles.filter(
+        p=>p.life>0
+    );
+
+
+    requestAnimationFrame(
+        ()=>{}
+    );
+}
+
+
+/* =====================================================
+PARTICLES
+===================================================== */
+
+function createParticles(x,y){
+
+    for(
+        let i=0;
+        i<20;
+        i++
+    ){
+
+        particles.push({
+
+            x:x,
+            y:y,
+
+            vx:
+            (Math.random()-.5)*5,
+
+            vy:
+            (Math.random()-.5)*5,
+
+            life:1,
+
+            size:
+            Math.random()*4+2
+        });
+    }
+}
+
+
+/* =====================================================
+ROUNDED RECT
+===================================================== */
+
+function roundRect(
+x,y,w,h,r
+){
+
+    ctx.beginPath();
+
+    ctx.roundRect(
+        x,y,w,h,r
+    );
+}
+
+
+/* =====================================================
+UI
+===================================================== */
+
+function updateUI(){
+
+    document
+    .getElementById("score")
+    .innerText=score;
+
+    document
+    .getElementById("level")
+    .innerText=level;
+
+    document
+    .getElementById("length")
+    .innerText=snake.length;
+
+    document
+    .getElementById("gameCoins")
+    .innerText=coins;
+
+    document
+    .getElementById("coins")
+    .innerText=coins;
+
+
+    let progress =
+    Math.min(
+        100,
+        score*10
+    );
+
+    document
+    .getElementById(
+        "missionProgress"
+    )
+    .style.width=
+    progress+"%";
+
+
+    document
+    .getElementById(
+        "mission1"
+    )
+    .innerText=
+    Math.min(score,10)
+    +" / 10";
+
+
+    document
+    .getElementById(
+        "mission2"
+    )
+    .innerText=
+    Math.min(score,25)
+    +" / 25";
+
+
+    document
+    .getElementById(
+        "mission3"
+    )
+    .innerText=
+    Math.min(
+        snake.length,
+        30
+    )
+    +" / 30";
+}
+
+
+/* =====================================================
+SHOP
+===================================================== */
+
+function buySkin(
+skin,
+price
+){
+
+    if(coins<price){
+
+        alert(
+            "Not enough coins!"
+        );
+
+        return;
+    }
+
+
+    coins-=price;
+
+    selectedSkin=skin;
+
+    localStorage.setItem(
+        "snakeCoins",
+        coins
+    );
+
+    localStorage.setItem(
+        "snakeSkin",
+        skin
+    );
+
+    document
+    .getElementById("coins")
+    .innerText=coins;
+
+    alert(
+        "Skin unlocked!"
+    );
+}
+
+
+function selectSkin(
+skin,
+price
+){
+
+    selectedSkin=skin;
+
+    localStorage.setItem(
+        "snakeSkin",
+        skin
+    );
+
+    alert(
+        "Classic skin selected!"
+    );
+}
+
+
+/* =====================================================
+INSTRUCTIONS
+===================================================== */
+
+function showInstructions(){
+
+    alert(
+`🐍 SNAKE LEGENDS
+
+CONTROLS
+
+Arrow Keys / WASD
+Move your snake.
+
+SPACE
+Pause the game.
+
+OBJECTIVE
+
+Eat food.
+Grow your snake.
+Collect coins.
+Reach higher levels.
+
+POWER UPS
+
+⚡ Speed
+🛡 Shield
+🧲 Magnet
+🔥 Fury
+
+Avoid obstacles and don't
+hit yourself!
+
+Complete missions and unlock
+new snake skins.`
+    );
+}
+
+
+/* =====================================================
+INITIAL
+===================================================== */
+
+draw();
+
+</script>
+
+</body>
+</html>
+```
