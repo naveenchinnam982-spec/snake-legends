@@ -1562,220 +1562,82 @@ function gameOver(){
 DRAW WORLD
 ===================================================== */
 
+let visualFrame = 0;
 function draw(){
+    visualFrame++;
+    const w=canvas.width, h=canvas.height;
+    const bg=ctx.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0,"#071b25"); bg.addColorStop(.55,"#06111d"); bg.addColorStop(1,"#0b1020");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
 
-    /* BACKGROUND */
+    // Soft ambient lighting and subtle arena grid
+    const glow=ctx.createRadialGradient(w*.5,h*.48,5,w*.5,h*.48,w*.7);
+    glow.addColorStop(0,"rgba(16,185,129,.10)"); glow.addColorStop(1,"rgba(2,6,23,0)");
+    ctx.fillStyle=glow; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle="rgba(103,232,249,.055)"; ctx.lineWidth=1;
+    for(let i=0;i<=GRID;i++){const p=i*CELL;ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();}
 
-    ctx.fillStyle="#020617";
+    // Arena edge
+    ctx.strokeStyle="rgba(45,212,191,.35)";ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);
 
-    ctx.fillRect(
-        0,0,
-        canvas.width,
-        canvas.height
-    );
+    // Obstacles: shaded stone blocks
+    obstacles.forEach(o=>{
+        const x=o.x*CELL+2,y=o.y*CELL+2,s=CELL-4;
+        const g=ctx.createLinearGradient(x,y,x+s,y+s);g.addColorStop(0,"#64748b");g.addColorStop(.5,"#334155");g.addColorStop(1,"#111827");
+        ctx.save();ctx.shadowColor="#64748b";ctx.shadowBlur=9;ctx.fillStyle=g;roundRect(x,y,s,s,6);ctx.fill();ctx.restore();
+        ctx.strokeStyle="rgba(226,232,240,.22)";ctx.lineWidth=1;roundRect(x+1,y+1,s-2,s-2,5);ctx.stroke();
+    });
 
+    // Power-up orbs
+    powerUps.forEach(p=>{
+        const colors={speed:"#38bdf8",shield:"#c084fc",magnet:"#facc15",fury:"#fb923c"};
+        const c=colors[p.type],x=p.x*CELL+CELL/2,y=p.y*CELL+CELL/2;
+        const pulse=1+Math.sin(visualFrame*.12)*.10;
+        ctx.save();ctx.shadowColor=c;ctx.shadowBlur=20;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,CELL*.25*pulse,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#fff";ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x-CELL*.07,y-CELL*.08,CELL*.07,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
 
-    /* GRID */
-
-    ctx.strokeStyle=
-    "rgba(34,197,94,.035)";
-
-    for(
-        let i=0;
-        i<=GRID;
-        i++
-    ){
-
-        let p=i*CELL;
-
-        ctx.beginPath();
-
-        ctx.moveTo(p,0);
-        ctx.lineTo(p,canvas.height);
-
-        ctx.stroke();
-
-        ctx.beginPath();
-
-        ctx.moveTo(0,p);
-        ctx.lineTo(canvas.width,p);
-
-        ctx.stroke();
+    // Apple-style food with highlight, leaf and stem
+    if(food && Number.isFinite(food.x)){
+        const x=food.x*CELL+CELL/2,y=food.y*CELL+CELL/2,r=CELL*.29;
+        const pulse=1+Math.sin(visualFrame*.10)*.07;
+        ctx.save();ctx.translate(x,y);ctx.scale(pulse,pulse);
+        ctx.shadowColor="#fb7185";ctx.shadowBlur=22;
+        const fruit=ctx.createRadialGradient(-r*.35,-r*.45,1,0,0,r*1.5);
+        fruit.addColorStop(0,"#fecdd3");fruit.addColorStop(.35,"#fb7185");fruit.addColorStop(1,"#be123c");
+        ctx.fillStyle=fruit;ctx.beginPath();ctx.arc(-r*.28,0,r*.72,0,Math.PI*2);ctx.arc(r*.28,0,r*.72,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;ctx.strokeStyle="#854d0e";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-r*.48);ctx.quadraticCurveTo(2,-r*.9,5,-r);ctx.stroke();
+        ctx.fillStyle="#4ade80";ctx.beginPath();ctx.ellipse(r*.35,-r*.78,r*.22,r*.11,-.5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,.65)";ctx.beginPath();ctx.ellipse(-r*.42,-r*.25,r*.12,r*.22,-.5,0,Math.PI*2);ctx.fill();
+        ctx.restore();
     }
 
-
-    /* OBSTACLES */
-
-    obstacles.forEach(o=>{
-
-        ctx.fillStyle="#334155";
-
-        ctx.shadowBlur=10;
-
-        ctx.shadowColor="#64748b";
-
-        roundRect(
-            o.x*CELL+2,
-            o.y*CELL+2,
-            CELL-4,
-            CELL-4,
-            5
-        );
-
-        ctx.fill();
-
-        ctx.shadowBlur=0;
+    // Snake body with connected rounded segments and directional eyes
+    snake.forEach((s,i)=>{
+        const pad=i===0?1.5:2.5,x=s.x*CELL+pad,y=s.y*CELL+pad,size=CELL-pad*2;
+        let base=selectedSkin==="dragon"?"#dc2626":selectedSkin==="lightning"?"#0284c7":selectedSkin==="inferno"?"#ea580c":"#16a34a";
+        let bright=selectedSkin==="dragon"?"#fca5a5":selectedSkin==="lightning"?"#7dd3fc":selectedSkin==="inferno"?"#fdba74":"#86efac";
+        const g=ctx.createLinearGradient(x,y,x+size,y+size);g.addColorStop(0,i===0?bright:base);g.addColorStop(.48,base);g.addColorStop(1,"#052e24");
+        ctx.save();ctx.shadowColor=i===0?bright:base;ctx.shadowBlur=i===0?18:5;ctx.fillStyle=g;roundRect(x,y,size,size,i===0?size*.38:size*.32);ctx.fill();ctx.restore();
+        ctx.strokeStyle="rgba(255,255,255,.13)";ctx.lineWidth=1;roundRect(x+1,y+1,size-2,size-2,5);ctx.stroke();
+        if(i>0 && i%2===0){ctx.fillStyle="rgba(255,255,255,.16)";ctx.beginPath();ctx.arc(x+size*.35,y+size*.32,1.6,0,Math.PI*2);ctx.fill();}
     });
 
+    // Eyes on the head, oriented toward travel direction
+    if(snake.length){
+        const head=snake[0],cx=head.x*CELL+CELL/2,cy=head.y*CELL+CELL/2;
+        let eyes=[];
+        if(direction==="RIGHT")eyes=[[cx+CELL*.18,cy-CELL*.19],[cx+CELL*.18,cy+CELL*.19]];
+        else if(direction==="LEFT")eyes=[[cx-CELL*.18,cy-CELL*.19],[cx-CELL*.18,cy+CELL*.19]];
+        else if(direction==="UP")eyes=[[cx-CELL*.19,cy-CELL*.18],[cx+CELL*.19,cy-CELL*.18]];
+        else eyes=[[cx-CELL*.19,cy+CELL*.18],[cx+CELL*.19,cy+CELL*.18]];
+        eyes.forEach(([x,y])=>{ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.arc(x,y,CELL*.095,0,Math.PI*2);ctx.fill();ctx.fillStyle="#07111b";ctx.beginPath();ctx.arc(x,y,CELL*.045,0,Math.PI*2);ctx.fill();});
+    }
 
-    /* POWER UPS */
-
-    powerUps.forEach(p=>{
-
-        const colors={
-            speed:"#00d9ff",
-            shield:"#a855f7",
-            magnet:"#facc15",
-            fury:"#f97316"
-        };
-
-        ctx.fillStyle=
-        colors[p.type];
-
-        ctx.shadowBlur=20;
-
-        ctx.shadowColor=
-        colors[p.type];
-
-        ctx.beginPath();
-
-        ctx.arc(
-            p.x*CELL+CELL/2,
-            p.y*CELL+CELL/2,
-            CELL*.28,
-            0,
-            Math.PI*2
-        );
-
-        ctx.fill();
-
-        ctx.shadowBlur=0;
-    });
-
-
-    /* FOOD */
-
-    let fx=
-    food.x*CELL+CELL/2;
-
-    let fy=
-    food.y*CELL+CELL/2;
-
-    ctx.fillStyle="#ff416c";
-
-    ctx.shadowBlur=25;
-
-    ctx.shadowColor="#ff416c";
-
-    ctx.beginPath();
-
-    ctx.arc(
-        fx,
-        fy,
-        CELL*.3,
-        0,
-        Math.PI*2
-    );
-
-    ctx.fill();
-
-    ctx.shadowBlur=0;
-
-
-    /* SNAKE */
-
-    snake.forEach(
-        (s,i)=>{
-
-            let color;
-
-            if(selectedSkin==="dragon")
-                color=i===0?"#ef4444":"#b91c1c";
-
-            else if(selectedSkin==="lightning")
-                color=i===0?"#38bdf8":"#0284c7";
-
-            else if(selectedSkin==="inferno")
-                color=i===0?"#fb923c":"#ea580c";
-
-            else
-                color=i===0?"#22c55e":"#15803d";
-
-
-            ctx.fillStyle=color;
-
-            if(i===0){
-
-                ctx.shadowBlur=20;
-
-                ctx.shadowColor=color;
-            }
-
-            roundRect(
-                s.x*CELL+2,
-                s.y*CELL+2,
-                CELL-4,
-                CELL-4,
-                7
-            );
-
-            ctx.fill();
-
-            ctx.shadowBlur=0;
-        }
-    );
-
-
-    /* PARTICLES */
-
-    particles.forEach(p=>{
-
-        p.x+=p.vx;
-        p.y+=p.vy;
-        p.life-=.04;
-
-        ctx.globalAlpha=
-        Math.max(0,p.life);
-
-        ctx.fillStyle="#22c55e";
-
-        ctx.beginPath();
-
-        ctx.arc(
-            p.x,
-            p.y,
-            p.size,
-            0,
-            Math.PI*2
-        );
-
-        ctx.fill();
-    });
-
-    ctx.globalAlpha=1;
-
-    particles=
-    particles.filter(
-        p=>p.life>0
-    );
-
-
-    requestAnimationFrame(
-        ()=>{}
-    );
+    // Food collection particles
+    particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=.035;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle="#6ee7b7";ctx.shadowColor="#34d399";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();});
+    ctx.globalAlpha=1;ctx.shadowBlur=0;particles=particles.filter(p=>p.life>0);
 }
-
-
 /* =====================================================
 PARTICLES
 ===================================================== */
